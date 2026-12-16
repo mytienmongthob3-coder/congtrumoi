@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html utterance.lang="vi-VN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Trắc Nghiệm Cộng Trừ Phạm Vi 10 | Toán Lớp 1</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Nunito & Quicksand tròn trịa, dễ đọc cho học sinh tiểu học -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'Quicksand', 'sans-serif'],
+                    },
+                    animation: {
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'wiggle': 'wiggle 0.4s ease-in-out',
+                        'float': 'float 3s ease-in-out infinite',
+                        'bounce-gentle': 'bounceGentle 1.8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0.4' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-4deg)' },
+                            '50%': { transform: 'rotate(4deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 55%, #ecfdf5 100%);
+            background-attachment: fixed;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Họa tiết chấm bi & ngôi sao nhẹ nhàng nền trời */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(#7dd3fc 2px, transparent 2px),
+                radial-gradient(#fcd34d 2px, transparent 2px);
+            background-size: 44px 44px;
+            background-position: 0 0, 22px 22px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Hiệu ứng nút bấm nổi 3D */
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Hiệu ứng ngôi sao / pháo hoa bay lên */
+        @keyframes confettiFly {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-200px) scale(1.4) rotate(360deg); opacity: 0; }
+        }
+        .confetti-item {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFly 1.2s ease-out forwards;
+        }
+
+        /* Gạch chéo cho phép trừ trực quan */
+        .crossed-out {
+            position: relative;
+            opacity: 0.45;
+            filter: grayscale(40%);
+        }
+        .crossed-out::after {
+            content: '❌';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER: Thanh tiêu đề & Điều khiển âm thanh -->
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-40 border-b-4 border-sky-300">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Tiêu đề -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-white text-2xl font-black shadow-md animate-float">
+                    🚀
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black text-sky-700 tracking-tight">THỬ THÁCH CỘNG TRỪ 10</h1>
+                        <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">Toán Lớp 1</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-bold">Luyện tính nhẩm siêu tốc cùng bạn Ong Vàng</p>
+                </div>
+            </div>
+
+            <!-- Nút bật/tắt giọng đọc & âm thanh -->
+            <div class="flex items-center gap-2">
+                <button id="btn-toggle-voice" onclick="toggleVoice()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span id="voice-icon">🔊</span>
+                    <span id="voice-label">Đang bật đọc</span>
+                </button>
+                <button onclick="finishQuiz()" id="btn-finish-early" class="hidden btn-3d bg-rose-500 hover:bg-rose-600 text-white border-2 border-rose-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span>🏁</span>
+                    <span>Kết thúc & Xem điểm</span>
+                </button>
+                <button onclick="showScreen('setup')" id="btn-home" class="hidden btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Chọn lại</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col justify-center">
+
+        <!-- ========================================================= -->
+        <!-- MÀN HÌNH 1: THIẾT LẬP CHẾ ĐỘ CHƠI                         -->
+        <!-- ========================================================= -->
+        <section id="screen-setup" class="bg-white/95 backdrop-blur rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-300 space-y-6 animate-pop relative overflow-hidden">
+            <!-- Trang trí góc sinh động -->
+            <div class="hidden sm:flex items-center gap-2 absolute top-4 right-5 text-3xl animate-float pointer-events-none">
+                <span>🐝</span><span>🌻</span>
+            </div>
+
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-200 to-yellow-200 text-amber-950 font-extrabold px-4 py-1 rounded-full text-xs sm:text-sm border border-amber-300 shadow-sm">
+                    <span>✨</span>
+                    <span>KHO NGỮ LIỆU ĐẦY ĐỦ 132 PHÉP CỘNG & TRỪ PHẠM VI 10</span>
+                    <span>✨</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">Chào mừng các bạn nhỏ Lớp 1!</h2>
+                <p class="text-slate-500 font-bold text-sm sm:text-base">Hệ thống sẽ lấy ngẫu nhiên mọi phép cộng, trừ trong phạm vi 10 để con thỏa sức luyện tập!</p>
+            </div>
+
+            <!-- Bước 1: Chọn dạng phép tính -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-extrabold text-slate-700">1. Chọn dạng phép tính muốn ôn tập:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="selectOpMode('add')" id="op-add" class="op-btn btn-3d p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-emerald-50 flex flex-col items-center gap-1 transition">
+                        <span class="text-3xl">➕</span>
+                        <span class="font-black text-lg text-emerald-700">Tất cả Phép Cộng</span>
+                        <span class="text-xs font-bold text-slate-500">66 phép cộng (0+0 ➜ 10+0)</span>
+                    </button>
+                    <button onclick="selectOpMode('sub')" id="op-sub" class="op-btn btn-3d p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-rose-50 flex flex-col items-center gap-1 transition">
+                        <span class="text-3xl">➖</span>
+                        <span class="font-black text-lg text-rose-700">Tất cả Phép Trừ</span>
+                        <span class="text-xs font-bold text-slate-500">66 phép trừ (0-0 ➜ 10-10)</span>
+                    </button>
+                    <button onclick="selectOpMode('mix')" id="op-mix" class="op-btn btn-3d p-4 rounded-2xl border-4 border-sky-500 bg-sky-50 flex flex-col items-center gap-1 transition">
+                        <span class="text-3xl">🌈</span>
+                        <span class="font-black text-lg text-sky-700">Tổng Hợp Cộng & Trừ</span>
+                        <span class="text-xs font-bold text-sky-600">Đủ 132 phép tính ngẫu nhiên</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 2: Chọn dạng câu hỏi trắc nghiệm -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-extrabold text-slate-700">2. Chọn kiểu câu hỏi:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="selectQuestionStyle('standard')" id="style-standard" class="btn-3d p-3.5 rounded-2xl border-4 border-amber-400 bg-amber-50 text-left flex items-center gap-3">
+                        <span class="text-2xl">🎯</span>
+                        <div>
+                            <div class="font-black text-amber-950">Tìm kết quả (Cơ bản)</div>
+                            <div class="text-xs font-bold text-amber-800">Ví dụ: 5 + 4 = [ ? ] hoặc 9 - 2 = [ ? ]</div>
+                        </div>
+                    </button>
+                    <button onclick="selectQuestionStyle('missing')" id="style-missing" class="btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 text-left flex items-center gap-3">
+                        <span class="text-2xl">🧩</span>
+                        <div>
+                            <div class="font-black text-slate-800">Tìm số bí ẩn (Nâng cao)</div>
+                            <div class="text-xs font-bold text-slate-500">Ví dụ: 3 + [ ? ] = 7 hoặc [ ? ] - 2 = 4</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bước 3: Chọn chế độ số câu hỏi (Mặc định: Không giới hạn) -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-extrabold text-slate-700">3. Số lượng câu hỏi:</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="selectTotalQuestions(0)" id="qcount-0" class="btn-3d py-2.5 px-2 rounded-xl border-4 border-sky-500 bg-sky-50 font-black text-sky-700 text-sm sm:text-base">
+                        ♾️ Không giới hạn
+                    </button>
+                    <button onclick="selectTotalQuestions(10)" id="qcount-10" class="btn-3d py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 font-black text-slate-700 text-sm sm:text-base">
+                        10 câu
+                    </button>
+                    <button onclick="selectTotalQuestions(20)" id="qcount-20" class="btn-3d py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 font-black text-slate-700 text-sm sm:text-base">
+                        20 câu
+                    </button>
+                    <button onclick="selectTotalQuestions(30)" id="qcount-30" class="btn-3d py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 font-black text-slate-700 text-sm sm:text-base">
+                        30 câu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nút Bắt đầu -->
+            <div class="pt-2">
+                <button onclick="startQuiz()" class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 hover:from-emerald-600 hover:to-sky-600 text-white font-black text-xl sm:text-2xl shadow-lg flex items-center justify-center gap-3">
+                    <span>🚀</span>
+                    <span>BẮT ĐẦU THỬ THÁCH NGAY!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÀN HÌNH 2: CHƠI TRẮC NGHIỆM                              -->
+        <!-- ========================================================= -->
+        <section id="screen-play" class="hidden space-y-4">
+            
+            <!-- Thanh tiến trình, Điểm số, Số câu đúng & Chuỗi đúng -->
+            <div class="bg-white/95 rounded-3xl p-4 shadow-md border-2 border-sky-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base">
+                            Câu số <span id="hud-current" class="text-sky-600 text-lg">1</span><span id="hud-total-wrapper" class="hidden"> / <span id="hud-total">10</span></span>
+                        </span>
+                        <span id="hud-op-badge" class="bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                            Phép cộng
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-xl" title="Số câu làm đúng">
+                            <span>✅</span>
+                            <span id="hud-correct-count" class="font-black text-emerald-700 text-sm sm:text-base">0</span>
+                        </div>
+                        <div class="flex items-center gap-1 bg-amber-100 border border-amber-300 px-3 py-1 rounded-xl" title="Điểm thưởng">
+                            <span>⭐</span>
+                            <span id="hud-score" class="font-black text-amber-700 text-sm sm:text-base">0</span>
+                        </div>
+                        <div class="flex items-center gap-1 bg-orange-100 border border-orange-300 px-3 py-1 rounded-xl" title="Chuỗi trả lời đúng liên tiếp">
+                            <span>🔥</span>
+                            <span id="hud-streak" class="font-black text-orange-600 text-sm sm:text-base">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh tiến trình trực quan (hiển thị khi chọn giới hạn câu, hoặc thanh sao lấp lánh khi chơi vô tận) -->
+                <div id="hud-progress-wrapper" class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                    <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-400 transition-all duration-300 rounded-full" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <!-- Thẻ Câu Hỏi Trắc Nghiệm -->
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                
+                <!-- Linh vật Ong Vàng đồng hành & Lời cổ vũ -->
+                <div class="flex items-center justify-center gap-3 mb-4 bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-2.5 max-w-xl mx-auto">
+                    <div id="mascot-avatar" class="text-4xl sm:text-5xl animate-bounce-gentle shrink-0">🐝</div>
+                    <div class="text-left flex-1">
+                        <div id="mascot-speech" class="text-sm sm:text-base font-black text-amber-950">
+                            Ong Vàng đố bé phép tính này bằng bao nhiêu nhé!
+                        </div>
+                        <div class="text-xs font-bold text-amber-700">Bấm vào nút loa màu vàng để nghe lại phép tính nha 🔊</div>
+                    </div>
+                    <button onclick="speakCurrentEquation()" class="btn-3d w-11 h-11 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 flex items-center justify-center text-xl shadow shrink-0" title="Nghe lại phép tính">
+                        🔊
+                    </button>
+                </div>
+
+                <!-- Khung hiển thị Phép Tính Lớn -->
+                <div id="equation-display" class="my-4 py-6 px-4 bg-gradient-to-b from-sky-50 via-blue-50 to-indigo-50 rounded-3xl border-4 border-sky-200 shadow-inner flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-5xl sm:text-7xl font-black text-slate-800 tracking-wide">
+                    <!-- Render bằng JS -->
+                </div>
+
+                <!-- Khu vực Gợi ý hình ảnh trực quan (Chấm tròn / Trái cây) -->
+                <div id="visual-aid-container" class="hidden mt-4 p-4 bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl animate-pop">
+                    <p id="visual-aid-caption" class="text-sm font-extrabold text-amber-900 mb-2"></p>
+                    <div id="visual-aid-items" class="flex flex-wrap items-center justify-center gap-2"></div>
+                </div>
+
+                <!-- 4 Đáp án Trắc Nghiệm (A, B, C, D) -->
+                <div id="options-grid" class="grid grid-cols-2 gap-3.5 sm:gap-4 max-w-xl mx-auto mt-6">
+                    <!-- Render 4 nút A, B, C, D bằng JS -->
+                </div>
+
+                <!-- Thanh Phản Hồi & Nút Gợi Ý / Câu Tiếp Theo -->
+                <div id="feedback-area" class="mt-6 min-h-[60px] flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="showVisualAid()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-extrabold text-sm border-2 border-slate-200 transition flex items-center gap-1.5">
+                        <span>💡</span>
+                        <span>Xem gợi ý hình vẽ</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÀN HÌNH 3: TỔNG KẾT & KHEN THƯỞNG                        -->
+        <!-- ========================================================= -->
+        <section id="screen-result" class="hidden bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center space-y-6 animate-pop">
+            <div id="result-trophy" class="text-7xl sm:text-8xl animate-bounce">🏆</div>
+            
+            <div class="space-y-2">
+                <h2 id="result-title" class="text-2xl sm:text-4xl font-black text-sky-700">XUẤT SẮC QUÁ BÉ ƠI!</h2>
+                <p id="result-subtitle" class="text-slate-600 font-bold text-base sm:text-lg">Con đã hoàn thành bài luyện tập cộng trừ trong phạm vi 10.</p>
+            </div>
+
+            <!-- Bảng thống kê thành tích -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto">
+                <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                    <div class="text-xs font-extrabold text-emerald-700 uppercase">Trả lời đúng</div>
+                    <div id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">10/10</div>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl">
+                    <div class="text-xs font-extrabold text-amber-700 uppercase">Tổng điểm</div>
+                    <div id="res-score" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">100</div>
+                </div>
+                <div class="bg-orange-50 border-2 border-orange-200 p-4 rounded-2xl">
+                    <div class="text-xs font-extrabold text-orange-700 uppercase">Chuỗi đúng nhất</div>
+                    <div id="res-max-streak" class="text-2xl sm:text-3xl font-black text-orange-600 mt-1">10</div>
+                </div>
+            </div>
+
+            <!-- Danh sách câu làm sai để ôn lại (nếu có) -->
+            <div id="wrong-review-box" class="hidden max-w-lg mx-auto bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-left">
+                <h3 class="font-black text-rose-800 text-sm sm:text-base mb-2 flex items-center gap-1.5">
+                    <span>📝</span> Các phép tính bé cần ghi nhớ thêm:
+                </h3>
+                <div id="wrong-review-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Nút hành động -->
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <button onclick="startQuiz()" class="btn-3d px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg flex items-center justify-center gap-2">
+                    <span>🔄</span>
+                    <span>Chơi tiếp lượt mới</span>
+                </button>
+                <button onclick="showScreen('setup')" class="btn-3d px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-lg flex items-center justify-center gap-2">
+                    <span>⚙️</span>
+                    <span>Đổi dạng phép tính</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs sm:text-sm text-slate-500 font-bold">
+        Học liệu Toán Lớp 1 • Kho 132 phép Cộng & Trừ trong phạm vi 10 ngẫu nhiên không giới hạn 🌟
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. KHO NGỮ LIỆU TOÀN BỘ PHÉP CỘNG VÀ TRỪ TRONG PHẠM VI 10 (132 PHÉP TÍNH)
+        // =========================================================================
+        function buildFullMathBank() {
+            const addBank = [];
+            const subBank = [];
+
+            // Toàn bộ 66 phép cộng có tổng từ 0 đến 10: a + b = result (0 <= a, b <= 10, a + b <= 10)
+            for (let a = 0; a <= 10; a++) {
+                for (let b = 0; b <= 10 - a; b++) {
+                    addBank.push({ op: 'add', symbol: '+', a, b, result: a + b });
+                }
+            }
+
+            // Toàn bộ 66 phép trừ trong phạm vi 10: a - b = result (0 <= a <= 10, 0 <= b <= a)
+            for (let a = 0; a <= 10; a++) {
+                for (let b = 0; b <= a; b++) {
+                    subBank.push({ op: 'sub', symbol: '-', a, b, result: a - b });
+                }
+            }
+
+            return { addBank, subBank, allBank: [...addBank, ...subBank] };
+        }
+
+        const MATH_BANK = buildFullMathBank();
+
+        // =========================================================================
+        // 2. HỆ THỐNG GIỌNG ĐỌC TIẾNG VIỆT & ÂM THANH TRÒ CHƠI
+        // =========================================================================
+        const speaker = {
+            enabled: true,
+            nativeVoice: null,
+            useFallback: false,
+            currentAudio: null,
+
+            init() {
+                this.findVoice();
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.onvoiceschanged = () => this.findVoice();
+                }
+            },
+
+            findVoice() {
+                if (!('speechSynthesis' in window)) {
+                    this.useFallback = true;
+                    return;
+                }
+                const voices = window.speechSynthesis.getVoices();
+                const viVoice = voices.find(v =>
+                    v.lang.toLowerCase().includes('vi') ||
+                    v.name.toLowerCase().includes('vietnamese') ||
+                    v.name.toLowerCase().includes('tiếng việt')
+                );
+                if (viVoice) {
+                    this.nativeVoice = viVoice;
+                    this.useFallback = false;
+                } else {
+                    this.useFallback = true;
+                }
+            },
+
+            stop() {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                if (this.currentAudio) {
+                    try { this.currentAudio.pause(); } catch (e) {}
+                    this.currentAudio = null;
+                }
+            },
+
+            speak(text) {
+                if (!this.enabled || !text) return;
+                this.stop();
+
+                if (!this.nativeVoice && 'speechSynthesis' in window && window.speechSynthesis.getVoices().length > 0) {
+                    this.findVoice();
+                }
+
+                if (!this.useFallback && this.nativeVoice) {
+                    try {
+                        const utter = new SpeechSynthesisUtterance(text);
+                        utter.voice = this.nativeVoice;
+                        utter.lang = 'vi-VN';
+                        utter.rate = 0.92;
+                        utter.onerror = () => {
+                            this.useFallback = true;
+                            this.speakFallback(text);
+                        };
+                        window.speechSynthesis.speak(utter);
+                    } catch (e) {
+                        this.speakFallback(text);
+                    }
+                } else {
+                    this.speakFallback(text);
+                }
+            },
+
+            speakFallback(text) {
+                const encoded = encodeURIComponent(text);
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=vi&client=tw-ob`;
+                const audio = new Audio(url);
+                this.currentAudio = audio;
+                audio.play().catch(() => {});
+            }
+        };
+
+        // Hiệu ứng âm thanh Web Audio API
+        let audioCtx = null;
+        function playTone(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(750, audioCtx.currentTime + 0.07);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.07);
+                } else if (type === 'correct') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.07);
+                        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + i * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.07 + 0.2);
+                        osc.connect(gain); gain.connect(audioCtx.destination);
+                        osc.start(audioCtx.currentTime + i * 0.07);
+                        osc.stop(audioCtx.currentTime + i * 0.07 + 0.2);
+                    });
+                } else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.22);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+                }
+            } catch (e) {}
+        }
+
+        function toggleVoice() {
+            speaker.enabled = !speaker.enabled;
+            const icon = document.getElementById('voice-icon');
+            const label = document.getElementById('voice-label');
+            const btn = document.getElementById('btn-toggle-voice');
+            if (speaker.enabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Đang bật đọc';
+                btn.className = 'btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5';
+                speaker.speak('Đã bật giọng đọc');
+            } else {
+                speaker.stop();
+                icon.textContent = '🔇';
+                label.textContent = 'Đã tắt đọc';
+                btn.className = 'btn-3d bg-slate-100 text-slate-500 border-2 border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5';
+            }
+        }
+
+        // =========================================================================
+        // 3. TRẠNG THÁI TRÒ CHƠI & THIẾT LẬP
+        // =========================================================================
+        const gameState = {
+            opMode: 'mix',             // 'add' | 'sub' | 'mix'
+            questionStyle: 'standard', // 'standard' | 'missing'
+            totalQuestions: 0,         // 0 = Không giới hạn | 10 | 20 | 30
+            
+            questionDeck: [],          // Bộ bài ngẫu nhiên xáo trộn từ kho ngữ liệu
+            answeredCount: 0,          // Số câu đã hoàn thành
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            correctCount: 0,
+            wrongEquations: [],
+            currentQ: null,
+            answered: false,
+            firstAttemptCorrect: true
+        };
+
+        function selectOpMode(mode) {
+            playTone('click');
+            gameState.opMode = mode;
+            const styles = {
+                add: 'border-4 border-emerald-500 bg-emerald-50',
+                sub: 'border-4 border-rose-500 bg-rose-50',
+                mix: 'border-4 border-sky-500 bg-sky-50'
+            };
+            ['add', 'sub', 'mix'].forEach(m => {
+                const el = document.getElementById(`op-${m}`);
+                el.className = `op-btn btn-3d p-4 rounded-2xl flex flex-col items-center gap-1 transition ${m === mode ? styles[m] : 'border-2 border-slate-200 bg-slate-50 opacity-80'}`;
+            });
+        }
+
+        function selectQuestionStyle(style) {
+            playTone('click');
+            gameState.questionStyle = style;
+            document.getElementById('style-standard').className = style === 'standard'
+                ? 'btn-3d p-3.5 rounded-2xl border-4 border-amber-400 bg-amber-50 text-left flex items-center gap-3'
+                : 'btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-amber-50 text-left flex items-center gap-3 opacity-80';
+            document.getElementById('style-missing').className = style === 'missing'
+                ? 'btn-3d p-3.5 rounded-2xl border-4 border-indigo-500 bg-indigo-50 text-left flex items-center gap-3'
+                : 'btn-3d p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 text-left flex items-center gap-3 opacity-80';
+        }
+
+        function selectTotalQuestions(count) {
+            playTone('click');
+            gameState.totalQuestions = count;
+            [0, 10, 20, 30].forEach(c => {
+                const el = document.getElementById(`qcount-${c}`);
+                el.className = c === count
+                    ? 'btn-3d py-2.5 px-2 rounded-xl border-4 border-sky-500 bg-sky-50 font-black text-sky-700 text-sm sm:text-base'
+                    : 'btn-3d py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 font-black text-slate-600 text-sm sm:text-base';
+            });
+        }
+
+        function showScreen(name) {
+            speaker.stop();
+            document.getElementById('screen-setup').classList.toggle('hidden', name !== 'setup');
+            document.getElementById('screen-play').classList.toggle('hidden', name !== 'play');
+            document.getElementById('screen-result').classList.toggle('hidden', name !== 'result');
+            document.getElementById('btn-home').classList.toggle('hidden', name === 'setup');
+            document.getElementById('btn-finish-early').classList.toggle('hidden', name !== 'play');
+        }
+
+        // =========================================================================
+        // 4. SINH CÂU HỎI NGẪU NHIÊN TỪ KHO 132 PHÉP TÍNH PHẠM VI 10
+        // =========================================================================
+        function refillAndShuffleDeck() {
+            let source = MATH_BANK.allBank;
+            if (gameState.opMode === 'add') source = MATH_BANK.addBank;
+            if (gameState.opMode === 'sub') source = MATH_BANK.subBank;
+
+            // Xáo trộn Fisher-Yates để đảm bảo ngẫu nhiên hoàn toàn và không lặp lại cho đến khi hết bộ
+            const deck = [...source];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            gameState.questionDeck = deck;
+        }
+
+        function startQuiz() {
+            playTone('click');
+            gameState.currentIndex = 0;
+            gameState.answeredCount = 0;
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.maxStreak = 0;
+            gameState.correctCount = 0;
+            gameState.wrongEquations = [];
+            refillAndShuffleDeck();
+
+            showScreen('play');
+            nextQuestion();
+        }
+
+        function createEquationData() {
+            // Nếu rút hết bộ câu hỏi đã xáo trộn -> tự động xáo trộn lại vòng mới (không giới hạn số câu)
+            if (gameState.questionDeck.length === 0) {
+                refillAndShuffleDeck();
+            }
+
+            const base = gameState.questionDeck.pop();
+            const { op, symbol, a, b, result } = base;
+
+            // Xác định vị trí ẩn (missingSlot: 'result' | 'a' | 'b')
+            let missingSlot = 'result';
+            if (gameState.questionStyle === 'missing') {
+                const slots = ['a', 'b', 'result'];
+                missingSlot = slots[Math.floor(Math.random() * slots.length)];
+            }
+
+            let answer = result;
+            if (missingSlot === 'a') answer = a;
+            if (missingSlot === 'b') answer = b;
+
+            const spokenOp = op === 'add' ? 'cộng' : 'trừ';
+
+            const partA = missingSlot === 'a' ? 'mấy' : a;
+            const partB = missingSlot === 'b' ? 'mấy' : b;
+            const partRes = missingSlot === 'result' ? 'mấy' : result;
+
+            const spokenText = `${partA} ${spokenOp} ${partB} bằng ${partRes}?`;
+            const fullEquationText = `${a} ${symbol} ${b} = ${result}`;
+
+            return { op, symbol, a, b, result, missingSlot, answer, spokenText, fullEquationText };
+        }
+
+        function nextQuestion() {
+            if (gameState.totalQuestions > 0 && gameState.currentIndex >= gameState.totalQuestions) {
+                finishQuiz();
+                return;
+            }
+
+            gameState.currentIndex += 1;
+            gameState.answered = false;
+            gameState.firstAttemptCorrect = true;
+            gameState.currentQ = createEquationData();
+
+            // Cập nhật HUD
+            document.getElementById('hud-current').textContent = gameState.currentIndex;
+            document.getElementById('hud-correct-count').textContent = gameState.correctCount;
+            document.getElementById('hud-score').textContent = gameState.score;
+            document.getElementById('hud-streak').textContent = gameState.streak;
+
+            const totalWrapper = document.getElementById('hud-total-wrapper');
+            const progressWrapper = document.getElementById('hud-progress-wrapper');
+
+            if (gameState.totalQuestions > 0) {
+                totalWrapper.classList.remove('hidden');
+                document.getElementById('hud-total').textContent = gameState.totalQuestions;
+                progressWrapper.classList.remove('hidden');
+                const progressPct = ((gameState.currentIndex - 1) / gameState.totalQuestions) * 100;
+                document.getElementById('hud-progress-bar').style.width = `${Math.max(8, progressPct)}%`;
+            } else {
+                // Chế độ Không giới hạn số câu
+                totalWrapper.classList.add('hidden');
+                progressWrapper.classList.add('hidden');
+            }
+
+            // Cập nhật lời dẫn của Ong Vàng
+            const mascotAvatar = document.getElementById('mascot-avatar');
+            const mascotSpeech = document.getElementById('mascot-speech');
+            mascotAvatar.textContent = '🐝';
+            mascotSpeech.textContent = gameState.questionStyle === 'missing'
+                ? 'Ong Vàng đố bé tìm được số bí ẩn trong ô màu vàng nhé!'
+                : 'Ong Vàng đố bé phép tính này bằng bao nhiêu nhé!';
+
+            const opBadge = document.getElementById('hud-op-badge');
+            if (gameState.currentQ.op === 'add') {
+                opBadge.textContent = '➕ Phép Cộng';
+                opBadge.className = 'bg-emerald-100 text-emerald-800 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm';
+            } else {
+                opBadge.textContent = '➖ Phép Trừ';
+                opBadge.className = 'bg-rose-100 text-rose-800 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm';
+            }
+
+            // Ẩn gợi ý cũ & đặt lại thanh phản hồi
+            document.getElementById('visual-aid-container').classList.add('hidden');
+            document.getElementById('feedback-area').innerHTML = `
+                <button onclick="showVisualAid()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-extrabold text-sm border-2 border-slate-200 transition flex items-center gap-1.5">
+                    <span>💡</span>
+                    <span>Xem gợi ý hình vẽ</span>
+                </button>
+            `;
+
+            renderEquationBox();
+            renderOptions();
+            speakCurrentEquation();
+        }
+
+        function renderEquationBox() {
+            const q = gameState.currentQ;
+            const container = document.getElementById('equation-display');
+
+            const boxStyle = 'inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-300 border-4 border-amber-500 text-amber-950 animate-pulse shadow-inner';
+            const opColor = q.op === 'add' ? 'text-emerald-600' : 'text-rose-600';
+
+            const displayA = q.missingSlot === 'a' ? `<span id="slot-answer" class="${boxStyle}">?</span>` : `<span>${q.a}</span>`;
+            const displayB = q.missingSlot === 'b' ? `<span id="slot-answer" class="${boxStyle}">?</span>` : `<span>${q.b}</span>`;
+            const displayRes = q.missingSlot === 'result' ? `<span id="slot-answer" class="${boxStyle}">?</span>` : `<span>${q.result}</span>`;
+
+            container.innerHTML = `
+                ${displayA}
+                <span class="${opColor}">${q.symbol}</span>
+                ${displayB}
+                <span class="text-slate-400">=</span>
+                ${displayRes}
+            `;
+        }
+
+        function renderOptions() {
+            const q = gameState.currentQ;
+            const optionsSet = new Set([q.answer]);
+
+            // Sinh 3 đáp án nhiễu gần với đáp án đúng trong khoảng 0..10
+            while (optionsSet.size < 4) {
+                let offset = Math.floor(Math.random() * 5) - 2; // -2..+2
+                let fake = q.answer + offset;
+                if (fake < 0 || fake > 10) {
+                    fake = Math.floor(Math.random() * 11);
+                }
+                optionsSet.add(fake);
+            }
+
+            const optionsList = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+            const labels = ['A', 'B', 'C', 'D'];
+            const badgeColors = ['bg-sky-500', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500'];
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            optionsList.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-3d relative p-4 sm:p-5 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-300 text-slate-800 font-black text-3xl sm:text-4xl shadow-md flex items-center justify-center transition';
+                btn.innerHTML = `
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${badgeColors[idx]} text-white text-sm sm:text-base font-black flex items-center justify-center shadow-sm">
+                        ${labels[idx]}
+                    </span>
+                    <span class="pl-4">${val}</span>
+                `;
+                btn.onclick = () => handleAnswer(val, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function speakCurrentEquation() {
+            if (gameState.currentQ) {
+                speaker.speak(gameState.currentQ.spokenText);
+            }
+        }
+
+        // =========================================================================
+        // 5. KIỂM TRA ĐÁP ÁN & HIỂN THỊ GỢI Ý TRỰC QUAN
+        // =========================================================================
+        function handleAnswer(selectedVal, btnEl) {
+            if (gameState.answered) return;
+            const q = gameState.currentQ;
+
+            if (selectedVal === q.answer) {
+                gameState.answered = true;
+                gameState.answeredCount += 1;
+                playTone('correct');
+                spawnConfetti();
+
+                if (gameState.firstAttemptCorrect) {
+                    gameState.score += 10;
+                    gameState.correctCount += 1;
+                    gameState.streak += 1;
+                    if (gameState.streak > gameState.maxStreak) {
+                        gameState.maxStreak = gameState.streak;
+                    }
+                } else {
+                    gameState.score += 5;
+                }
+
+                document.getElementById('hud-correct-count').textContent = gameState.correctCount;
+                document.getElementById('hud-score').textContent = gameState.score;
+                document.getElementById('hud-streak').textContent = gameState.streak;
+
+                // Điền số đúng vào ô dấu hỏi
+                const slotEl = document.getElementById('slot-answer');
+                if (slotEl) {
+                    slotEl.textContent = q.answer;
+                    slotEl.className = 'inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-emerald-500 border-4 border-emerald-200 text-white animate-pop shadow-md';
+                }
+
+                // Tô xanh nút đáp án đúng
+                btnEl.className = 'btn-3d relative p-4 sm:p-5 rounded-2xl bg-emerald-500 border-2 border-emerald-700 text-white font-black text-3xl sm:text-4xl shadow-md flex items-center justify-center';
+
+                const spokenFull = `${q.a} ${q.op === 'add' ? 'cộng' : 'trừ'} ${q.b} bằng ${q.result}.`;
+                const praises = ['Giỏi quá!', 'Chính xác rồi!', 'Tuyệt vời!', 'Đúng rồi bé ơi!', 'Xuất sắc quá!'];
+                const praise = praises[Math.floor(Math.random() * praises.length)];
+
+                document.getElementById('mascot-avatar').textContent = '🥳';
+                document.getElementById('mascot-speech').textContent = `${praise} ${q.fullEquationText}`;
+
+                speaker.speak(`${praise} ${spokenFull}`);
+
+                const isLast = gameState.totalQuestions > 0 && gameState.currentIndex >= gameState.totalQuestions;
+                document.getElementById('feedback-area').innerHTML = `
+                    <div class="text-emerald-700 font-black text-base sm:text-lg flex items-center gap-2 animate-pop">
+                        <span>🎉</span>
+                        <span>${praise} ${q.fullEquationText}</span>
+                    </div>
+                    <button onclick="nextQuestion()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black px-6 py-2.5 rounded-2xl text-base shadow">
+                        ${isLast ? 'Xem kết quả 🏆' : 'Câu tiếp theo ➜'}
+                    </button>
+                `;
+            } else {
+                // Trả lời sai
+                playTone('wrong');
+                if (gameState.firstAttemptCorrect) {
+                    gameState.firstAttemptCorrect = false;
+                    gameState.wrongEquations.push(q.fullEquationText);
+                }
+                gameState.streak = 0;
+                document.getElementById('hud-streak').textContent = 0;
+
+                document.getElementById('mascot-avatar').textContent = '🤔';
+                document.getElementById('mascot-speech').textContent = 'Chưa đúng rồi, bé nhìn hình vẽ bên dưới để đếm lại nhé!';
+
+                btnEl.disabled = true;
+                btnEl.className = 'relative p-4 sm:p-5 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-400 font-black text-3xl sm:text-4xl opacity-60 cursor-not-allowed flex items-center justify-center animate-wiggle';
+
+                speaker.speak('Chưa đúng rồi, bé nhìn hình vẽ gợi ý để đếm lại nhé!');
+                showVisualAid();
+            }
+        }
+
+        function showVisualAid() {
+            const q = gameState.currentQ;
+            if (!q) return;
+
+            const box = document.getElementById('visual-aid-container');
+            const caption = document.getElementById('visual-aid-caption');
+            const itemsDiv = document.getElementById('visual-aid-items');
+            box.classList.remove('hidden');
+
+            let html = '';
+            if (q.op === 'add') {
+                caption.textContent = `💡 Gợi ý phép cộng: Có ${q.a} chấm đỏ và ${q.b} chấm xanh (tất cả có ${q.result} chấm):`;
+                if (q.a === 0 && q.b === 0) {
+                    html += `<span class="text-sm font-bold text-slate-500">0 chấm + 0 chấm = 0 chấm</span>`;
+                } else {
+                    for (let i = 0; i < q.a; i++) {
+                        html += `<span class="w-7 h-7 rounded-full bg-rose-500 border-2 border-rose-700 inline-block shadow-sm"></span>`;
+                    }
+                    if (q.a === 0) html += `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 font-black text-sm">0</span>`;
+                    html += `<span class="mx-1 font-black text-xl text-emerald-600">+</span>`;
+                    for (let i = 0; i < q.b; i++) {
+                        html += `<span class="w-7 h-7 rounded-full bg-sky-500 border-2 border-sky-700 inline-block shadow-sm"></span>`;
+                    }
+                    if (q.b === 0) html += `<span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 font-black text-sm">0</span>`;
+                }
+            } else {
+                caption.textContent = `💡 Gợi ý phép trừ: Có ${q.a} quả táo, gạch bớt ${q.b} quả táo. Đếm số táo còn lại nhé:`;
+                if (q.a === 0) {
+                    html += `<span class="text-sm font-bold text-slate-500">Không có quả táo nào (0 - 0 = 0)</span>`;
+                } else {
+                    for (let i = 0; i < q.a; i++) {
+                        const isRemoved = i >= (q.a - q.b);
+                        html += `<span class="text-2xl sm:text-3xl inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-amber-200 ${isRemoved ? 'crossed-out' : ''}">🍎</span>`;
+                    }
+                }
+            }
+
+            itemsDiv.innerHTML = html;
+        }
+
+        function spawnConfetti() {
+            const icons = ['⭐', '🌟', '🎉', '✨', '🎈'];
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-item text-2xl sm:text-3xl';
+                el.textContent = icons[Math.floor(Math.random() * icons.length)];
+                el.style.left = `${15 + Math.random() * 70}vw`;
+                el.style.top = `${40 + Math.random() * 35}vh`;
+                el.style.animationDuration = `${0.85 + Math.random() * 0.6}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1500);
+            }
+        }
+
+        // =========================================================================
+        // 5. MÀN HÌNH KẾT THÚC & KHEN THƯỞNG
+        // =========================================================================
+        // 6. MÀN HÌNH KẾT THÚC & KHEN THƯỞNG
+        // =========================================================================
+        function finishQuiz() {
+            const totalDone = gameState.totalQuestions > 0 ? gameState.totalQuestions : Math.max(1, gameState.answeredCount);
+            if (gameState.totalQuestions > 0) {
+                document.getElementById('hud-progress-bar').style.width = '100%';
+            }
+            showScreen('result');
+            playTone('correct');
+            spawnConfetti();
+
+            const ratio = gameState.answeredCount > 0 ? (gameState.correctCount / totalDone) : 0;
+            const trophy = document.getElementById('result-trophy');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+
+            if (gameState.answeredCount === 0) {
+                trophy.textContent = '🐝';
+                title.textContent = 'HẸN GẶP LẠI BÉ NHÉ!';
+                subtitle.textContent = 'Bé hãy bấm "Chơi tiếp lượt mới" để thử sức với kho 132 phép tính nhé!';
+            } else if (ratio >= 0.9) {
+                trophy.textContent = '🏆';
+                title.textContent = 'SIÊU SAO TOÁN HỌC!';
+                subtitle.textContent = 'Tuyệt vời! Bé tính nhẩm cộng trừ trong phạm vi 10 cực kỳ chính xác!';
+            } else if (ratio >= 0.6) {
+                trophy.textContent = '🥇';
+                title.textContent = 'HOÀN THÀNH RẤT TỐT!';
+                subtitle.textContent = 'Bé làm bài rất cố gắng, luyện thêm một chút nữa là đạt điểm tối đa nhé!';
+            } else {
+                trophy.textContent = '🌟';
+                title.textContent = 'CỐ GẮNG LÊN BÉ NHÉ!';
+                subtitle.textContent = 'Bé hãy bấm "Chơi tiếp lượt mới" và dùng gợi ý hình vẽ để luyện thêm nhé!';
+            }
+
+            document.getElementById('res-correct').textContent = gameState.totalQuestions > 0
+                ? `${gameState.correctCount}/${gameState.totalQuestions}`
+                : `${gameState.correctCount}/${gameState.answeredCount}`;
+            document.getElementById('res-score').textContent = gameState.score;
+            document.getElementById('res-max-streak').textContent = gameState.maxStreak;
+
+            const wrongBox = document.getElementById('wrong-review-box');
+            const wrongList = document.getElementById('wrong-review-list');
+            if (gameState.wrongEquations.length > 0) {
+                wrongBox.classList.remove('hidden');
+                // Loại bỏ trùng lặp nếu có
+                const uniqueWrong = [...new Set(gameState.wrongEquations)];
+                wrongList.innerHTML = uniqueWrong
+                    .map(eq => `<span class="bg-white border border-rose-300 text-rose-800 font-black px-3 py-1 rounded-xl text-sm shadow-sm">${eq}</span>`)
+                    .join('');
+            } else {
+                wrongBox.classList.add('hidden');
+            }
+
+            if (gameState.answeredCount > 0) {
+                speaker.speak(`Chúc mừng bé đã hoàn thành với ${gameState.correctCount} câu trả lời đúng và đạt ${gameState.score} điểm!`);
+            }
+        }
+
+        // Khởi tạo hệ thống giọng đọc khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            speaker.init();
+        });
+    </script>
+</body>
+</html>
